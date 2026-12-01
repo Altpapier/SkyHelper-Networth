@@ -10,7 +10,7 @@ class DroneModsHandler {
      * @returns {boolean} Whether the handler applies to the pet
      */
     applies(pet) {
-        return pet.petData.type === 'PRECURSOR_DRONE' && Object.keys(pet.petData.extra).some((key) => key.endsWith('_mod'));
+        return pet.petData?.type === 'PRECURSOR_DRONE' && Object.keys(pet.petData.extra ?? {}).some((key) => key.endsWith('_mod'));
     }
 
     /**

@@ -58,6 +58,26 @@ const testCases = [
         shouldApply: true,
     },
     {
+        description: 'Does not apply to a Precursor Drone without extra data',
+        item: {
+            petData: { type: 'PRECURSOR_DRONE' },
+            price: 100,
+            calculation: [],
+        },
+        prices: {},
+        shouldApply: false,
+    },
+    {
+        description: 'Does not apply to a Precursor Drone with null extra data',
+        item: {
+            petData: { type: 'PRECURSOR_DRONE', extra: null },
+            price: 100,
+            calculation: [],
+        },
+        prices: {},
+        shouldApply: false,
+    },
+    {
         description: 'Does not apply',
         item: {
             petData: {},
