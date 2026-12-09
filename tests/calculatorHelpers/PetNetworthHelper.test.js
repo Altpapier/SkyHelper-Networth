@@ -107,6 +107,16 @@ describe('PetNetworthHelper', () => {
             expect(level.xp).toBe(mockPetData.exp);
             expect(level.level).toBe(35);
         });
+        test('should calculate pet level for Bingo as a COMMON pet', () => {
+            const petBingo = { ...mockPetData, type: 'BINGO' };
+            const helper = new PetNetworthHelper(petBingo);
+            const level = helper.getPetLevel();
+            expect(level).toHaveProperty('level');
+            expect(level).toHaveProperty('xpMax');
+            expect(level).toHaveProperty('xp');
+            expect(level.xp).toBe(mockPetData.exp);
+            expect(level.level).toBe(51);
+        });
     });
 
     describe('getBasePrice', () => {
