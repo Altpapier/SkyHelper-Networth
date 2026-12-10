@@ -2716,8 +2716,8 @@
           "basePrice": 10850000,
           "calculation": [
             {
-              "id": "MAGIC_FIND",
-              "type": "TALISMAN_ENRICHMENT",
+              "id": "ACCESSORY_ENRICHMENT",
+              "type": "ACCESSORY_ENRICHMENT",
               "price": 3500000,
               "count": 1
             }

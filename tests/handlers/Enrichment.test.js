@@ -11,13 +11,13 @@ const testCases = [
             price: 100,
             calculation: [],
         },
-        prices: { TALISMAN_ENRICHMENT_MAGIC_FIND: 9000000, TALISMAN_ENRICHMENT_CRITICAL_CHANCE: 8000000 },
+        prices: { ACCESSORY_ENRICHMENT: 8000000 },
         shouldApply: true,
         expectedPriceChange: 8000000 * APPLICATION_WORTH.enrichment,
         expectedCalculation: [
             {
-                id: 'MAGIC_FIND',
-                type: 'TALISMAN_ENRICHMENT',
+                id: 'ACCESSORY_ENRICHMENT',
+                type: 'ACCESSORY_ENRICHMENT',
                 price: 8000000 * APPLICATION_WORTH.enrichment,
                 count: 1,
             },
