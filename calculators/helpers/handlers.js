@@ -2,7 +2,6 @@ const PotatoBooksHandler = require('../handlers/PotatoBooks');
 const RecombobulatorHandler = require('../handlers/Recombobulator');
 const PickonimbusHandler = require('../handlers/Pickonimbus');
 const PrestigeHandler = require('../handlers/Prestige');
-const ShensAuctionHandler = require('../handlers/ShensAuction');
 const MidasWeaponsHandler = require('../handlers/MidasWeapon');
 const EnchantedBookHandler = require('../handlers/EnchantedBook');
 const ItemEnchantmentsHandler = require('../handlers/ItemEnchantments');
@@ -39,7 +38,6 @@ const Overclocker3000Handler = require('../handlers/Overclocker3000');
 const handlers = [
     PickonimbusHandler,
     PrestigeHandler,
-    ShensAuctionHandler,
     MidasWeaponsHandler,
     AvariceCoinsCollectedHandler,
     EnchantedBookHandler,

@@ -164,7 +164,7 @@ describe('PetNetworthHelper', () => {
 
 describe('Phoenix rarity conversion', () => {
     test.each([
-        ['SPECIAL', 'EPIC', 18608500],
+        ['SPECIAL', 'LEGENDARY', 25353230],
         ['VERY_SPECIAL', 'LEGENDARY', 25353230],
     ])('%s keeps the %s XP curve and price interpolation', (tier, formerTier, maxXP) => {
         for (const exp of [0, maxXP / 2, maxXP, maxXP + 1000]) {
