@@ -1,5 +1,4 @@
 const { APPLICATION_WORTH } = require('../../constants/applicationWorth');
-const { ENRICHMENTS } = require('../../constants/misc');
 
 /**
  * A handler for an Enrichment modifier on an item.
@@ -20,11 +19,11 @@ class EnrichmentHandler {
      * @param {object} prices A prices object generated from the getPrices function
      */
     calculate(item, prices) {
-        const enrichmentPrice = Math.min(...ENRICHMENTS.map((val) => prices[val] ?? Infinity));
-        if (enrichmentPrice !== Infinity) {
+        const enrichmentPrice = prices['ACCESSORY_ENRICHMENT'] ?? 0;
+        if (enrichmentPrice !== 0) {
             const calculationData = {
-                id: item.extraAttributes.talisman_enrichment.toUpperCase(),
-                type: 'TALISMAN_ENRICHMENT',
+                id: 'ACCESSORY_ENRICHMENT',
+                type: 'ACCESSORY_ENRICHMENT',
                 price: enrichmentPrice * APPLICATION_WORTH.enrichment,
                 count: 1,
             };
