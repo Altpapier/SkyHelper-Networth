@@ -107,6 +107,16 @@ describe('PetNetworthHelper', () => {
             expect(level.xp).toBe(mockPetData.exp);
             expect(level.level).toBe(35);
         });
+        test('should calculate pet level for Bingo as a COMMON pet', () => {
+            const petBingo = { ...mockPetData, type: 'BINGO' };
+            const helper = new PetNetworthHelper(petBingo);
+            const level = helper.getPetLevel();
+            expect(level).toHaveProperty('level');
+            expect(level).toHaveProperty('xpMax');
+            expect(level).toHaveProperty('xp');
+            expect(level.xp).toBe(mockPetData.exp);
+            expect(level.level).toBe(51);
+        });
     });
 
     describe('getBasePrice', () => {
@@ -154,7 +164,7 @@ describe('PetNetworthHelper', () => {
 
 describe('Phoenix rarity conversion', () => {
     test.each([
-        ['SPECIAL', 'EPIC', 18608500],
+        ['SPECIAL', 'LEGENDARY', 25353230],
         ['VERY_SPECIAL', 'LEGENDARY', 25353230],
     ])('%s keeps the %s XP curve and price interpolation', (tier, formerTier, maxXP) => {
         for (const exp of [0, maxXP / 2, maxXP, maxXP + 1000]) {
