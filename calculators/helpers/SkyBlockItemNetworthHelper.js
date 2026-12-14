@@ -90,6 +90,11 @@ class SkyBlockItemNetworthHelper {
             return 'DCTR_SPACE_HELM_EDITIONED';
         }
 
+        // If the item is a Raffle space helmet
+        if (this.itemId === 'DCTR_SPACE_HELM' && this.extraAttributes.raffle_year !== undefined) {
+            return 'DCTR_SPACE_HELM_RAFFLE';
+        }
+
         // If the item is a creative mind
         if (this.itemId === 'CREATIVE_MIND' && !this.extraAttributes.edition) {
             return 'CREATIVE_MIND_UNEDITIONED';
