@@ -53,6 +53,21 @@ class SkyBlockItemNetworthHelper {
      * @returns {string} The item id
      */
     getItemId(prices) {
+        // If the item is starred, check if the unstarred version has a higher price
+        if (this.itemId?.startsWith('STARRED_')) {
+            const unstarredId = this.itemId.slice('STARRED_'.length);
+            const variants = [this.itemId, unstarredId];
+            const { skin } = this.extraAttributes;
+            if (skin && !this.nonCosmetic) {
+                variants.push(`${this.itemId}_SKINNED_${skin}`, `${unstarredId}_SKINNED_${skin}`);
+            }
+            if (this.extraAttributes.is_shiny) {
+                variants.push(`${this.itemId}_SHINY`);
+            }
+
+            return variants.reduce((best, id) => ((prices[id] ?? 0) > (prices[best] ?? 0) ? id : best));
+        }
+
         // If the item has a skin
         if (this.extraAttributes.skin && !this.nonCosmetic) {
             const itemId = `${this.itemId}_SKINNED_${this.extraAttributes.skin}`;
@@ -108,11 +123,6 @@ class SkyBlockItemNetworthHelper {
         // If the item is the shiny variant
         if (this.extraAttributes.is_shiny && prices[`${this.itemId}_SHINY`]) {
             return `${this.itemId}_SHINY`;
-        }
-
-        // If the item is fragged
-        if (this.itemId?.startsWith('STARRED_') && !prices[this.itemId] && prices[this.itemId.slice(8)]) {
-            return this.itemId.slice(8);
         }
 
         // Otherwise, return the item id
