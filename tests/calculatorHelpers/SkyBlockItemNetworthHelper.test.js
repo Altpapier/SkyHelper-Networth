@@ -294,6 +294,122 @@ describe('SkyBlockItemNetworthHelper', () => {
             expect(helper.getItemId(prices)).toBe('TEST_ITEM');
         });
 
+        test.each(['STARRED_TEST_ITEM', 'TEST_ITEM', 'STARRED_TEST_ITEM_SKINNED_NEW_SKIN', 'TEST_ITEM_SKINNED_NEW_SKIN'])(
+            'should use %s when it is the most valuable starred item variant',
+            (expectedId) => {
+                validItemData.tag.ExtraAttributes = { id: 'STARRED_TEST_ITEM', skin: 'NEW_SKIN' };
+                const helper = new SkyBlockItemNetworthHelper(validItemData);
+                const prices = {
+                    STARRED_TEST_ITEM: 100,
+                    TEST_ITEM: 150,
+                    STARRED_TEST_ITEM_SKINNED_NEW_SKIN: 200,
+                    TEST_ITEM_SKINNED_NEW_SKIN: 250,
+                    [expectedId]: 300,
+                };
+
+                expect(helper.getItemId(prices)).toBe(expectedId);
+            },
+        );
+
+        test.each([
+            [
+                'the starred skin price',
+                { STARRED_TEST_ITEM: 113_800_000, TEST_ITEM: 72_000_000, TEST_ITEM_SKINNED_NEW_SKIN: 998_900_000 },
+                'TEST_ITEM_SKINNED_NEW_SKIN',
+                998_900_000,
+            ],
+            ['both skinned prices', { STARRED_TEST_ITEM: 100, TEST_ITEM: 200 }, 'TEST_ITEM', 200],
+            ['both unskinned prices', { STARRED_TEST_ITEM_SKINNED_NEW_SKIN: 200, TEST_ITEM_SKINNED_NEW_SKIN: 100 }, 'STARRED_TEST_ITEM_SKINNED_NEW_SKIN', 200],
+            ['both starred prices', { TEST_ITEM: 100, TEST_ITEM_SKINNED_NEW_SKIN: 200 }, 'TEST_ITEM_SKINNED_NEW_SKIN', 200],
+            ['all but the starred price', { STARRED_TEST_ITEM: 100 }, 'STARRED_TEST_ITEM', 100],
+            ['all prices', {}, 'STARRED_TEST_ITEM', 0],
+        ])('should price a skinned starred item when missing %s', (_, prices, expectedId, expectedPrice) => {
+            validItemData.tag.ExtraAttributes = { id: 'STARRED_TEST_ITEM', skin: 'NEW_SKIN' };
+            const helper = new SkyBlockItemNetworthHelper(validItemData);
+
+            helper.getBasePrice(prices);
+
+            expect(helper.itemId).toBe(expectedId);
+            expect(helper.basePrice).toBe(expectedPrice);
+        });
+
+        test('should compare both unskinned prices in non-cosmetic mode', () => {
+            validItemData.tag.ExtraAttributes = { id: 'STARRED_TEST_ITEM', skin: 'NEW_SKIN' };
+            const helper = new SkyBlockItemNetworthHelper(validItemData);
+            helper.nonCosmetic = true;
+            const prices = { STARRED_TEST_ITEM: 100, TEST_ITEM: 200, TEST_ITEM_SKINNED_NEW_SKIN: 300 };
+
+            expect(helper.getItemId(prices)).toBe('TEST_ITEM');
+        });
+
+        test.each([
+            'STARRED_TEST_ITEM',
+            'TEST_ITEM',
+            'STARRED_TEST_ITEM_SKINNED_NEW_SKIN',
+            'TEST_ITEM_SKINNED_NEW_SKIN',
+            'STARRED_TEST_ITEM_SKINNED_NEW_SKIN_SHINY',
+            'TEST_ITEM_SKINNED_NEW_SKIN_SHINY',
+            'STARRED_TEST_ITEM_SHINY',
+            'TEST_ITEM_SHINY',
+        ])('should use %s when it is the most valuable starred skinned shiny variant', (expectedId) => {
+            validItemData.tag.ExtraAttributes = { id: 'STARRED_TEST_ITEM', skin: 'NEW_SKIN', is_shiny: true };
+            const helper = new SkyBlockItemNetworthHelper(validItemData);
+            const prices = {
+                STARRED_TEST_ITEM: 100,
+                TEST_ITEM: 150,
+                STARRED_TEST_ITEM_SKINNED_NEW_SKIN: 200,
+                TEST_ITEM_SKINNED_NEW_SKIN: 250,
+                STARRED_TEST_ITEM_SKINNED_NEW_SKIN_SHINY: 300,
+                TEST_ITEM_SKINNED_NEW_SKIN_SHINY: 350,
+                STARRED_TEST_ITEM_SHINY: 400,
+                TEST_ITEM_SHINY: 450,
+                [expectedId]: 500,
+            };
+
+            expect(helper.getItemId(prices)).toBe(expectedId);
+        });
+
+        test.each(['TEST_ITEM', 'TEST_ITEM_SKINNED_NEW_SKIN', 'TEST_ITEM_SKINNED_NEW_SKIN_SHINY', 'TEST_ITEM_SHINY'])(
+            'should use %s when it is the most valuable non-starred skinned shiny variant',
+            (expectedId) => {
+                validItemData.tag.ExtraAttributes = { id: 'TEST_ITEM', skin: 'NEW_SKIN', is_shiny: true };
+                const helper = new SkyBlockItemNetworthHelper(validItemData);
+                const prices = {
+                    TEST_ITEM: 100,
+                    TEST_ITEM_SKINNED_NEW_SKIN: 150,
+                    TEST_ITEM_SKINNED_NEW_SKIN_SHINY: 200,
+                    TEST_ITEM_SHINY: 250,
+                    [expectedId]: 300,
+                };
+
+                expect(helper.getItemId(prices)).toBe(expectedId);
+            },
+        );
+
+        test('should pick skinned price for non-starred item when base price is missing', () => {
+            validItemData.tag.ExtraAttributes = { id: 'TEST_ITEM', skin: 'NEW_SKIN' };
+            const helper = new SkyBlockItemNetworthHelper(validItemData);
+            const prices = { TEST_ITEM_SKINNED_NEW_SKIN: 200 };
+
+            expect(helper.getItemId(prices)).toBe('TEST_ITEM_SKINNED_NEW_SKIN');
+        });
+
+        test('should skip skinned variants but keep shiny variants in non-cosmetic mode', () => {
+            validItemData.tag.ExtraAttributes = { id: 'STARRED_TEST_ITEM', skin: 'NEW_SKIN', is_shiny: true };
+            const helper = new SkyBlockItemNetworthHelper(validItemData);
+            helper.nonCosmetic = true;
+            const prices = {
+                STARRED_TEST_ITEM: 100,
+                TEST_ITEM: 150,
+                STARRED_TEST_ITEM_SHINY: 200,
+                TEST_ITEM_SHINY: 250,
+                STARRED_TEST_ITEM_SKINNED_NEW_SKIN_SHINY: 500,
+                TEST_ITEM_SKINNED_NEW_SKIN_SHINY: 600,
+            };
+
+            expect(helper.getItemId(prices)).toBe('TEST_ITEM_SHINY');
+        });
+
         test('should return original item id when no special cases match', () => {
             const helper = new SkyBlockItemNetworthHelper({
                 tag: {

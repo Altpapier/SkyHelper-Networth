@@ -53,14 +53,6 @@ class SkyBlockItemNetworthHelper {
      * @returns {string} The item id
      */
     getItemId(prices) {
-        // If the item has a skin
-        if (this.extraAttributes.skin && !this.nonCosmetic) {
-            const itemId = `${this.itemId}_SKINNED_${this.extraAttributes.skin}`;
-            if (prices[itemId] && prices[itemId] > prices[this.itemId]) {
-                return itemId;
-            }
-        }
-
         // If the item is a sloth party hat
         if (this.itemId === 'PARTY_HAT_SLOTH' && this.extraAttributes.party_hat_emoji) {
             const itemId = `${this.itemId}_${this.extraAttributes.party_hat_emoji.toUpperCase()}`;
@@ -105,18 +97,35 @@ class SkyBlockItemNetworthHelper {
             return 'ANCIENT_ELEVATOR_EDITIONED';
         }
 
-        // If the item is the shiny variant
-        if (this.extraAttributes.is_shiny && prices[`${this.itemId}_SHINY`]) {
-            return `${this.itemId}_SHINY`;
+        // Check all item variants applicable to the current item and get the highest priced
+        const { skin } = this.extraAttributes;
+        const variants = [];
+        if (this.itemId?.startsWith('STARRED_')) {
+            const unstarredId = this.itemId.slice('STARRED_'.length);
+            variants.push(this.itemId, unstarredId);
+            if (skin && !this.nonCosmetic) {
+                variants.push(`${this.itemId}_SKINNED_${skin}`, `${unstarredId}_SKINNED_${skin}`);
+                if (this.extraAttributes.is_shiny) {
+                    variants.push(`${this.itemId}_SKINNED_${skin}_SHINY`, `${unstarredId}_SKINNED_${skin}_SHINY`);
+                }
+            }
+            if (this.extraAttributes.is_shiny) {
+                variants.push(`${this.itemId}_SHINY`, `${unstarredId}_SHINY`);
+            }
+        } else {
+            variants.push(this.itemId);
+            if (skin && !this.nonCosmetic) {
+                variants.push(`${this.itemId}_SKINNED_${skin}`);
+                if (this.extraAttributes.is_shiny) {
+                    variants.push(`${this.itemId}_SKINNED_${skin}_SHINY`);
+                }
+            }
+            if (this.extraAttributes.is_shiny) {
+                variants.push(`${this.itemId}_SHINY`);
+            }
         }
 
-        // If the item is fragged
-        if (this.itemId?.startsWith('STARRED_') && !prices[this.itemId] && prices[this.itemId.slice(8)]) {
-            return this.itemId.slice(8);
-        }
-
-        // Otherwise, return the item id
-        return this.itemId;
+        return variants.reduce((best, id) => ((prices[id] ?? 0) > (prices[best] ?? 0) ? id : best));
     }
 
     /**
