@@ -99,29 +99,23 @@ class SkyBlockItemNetworthHelper {
 
         // Check all item variants applicable to the current item and get the highest priced
         const { skin } = this.extraAttributes;
-        const variants = [];
+        const variants = [this.itemId];
+
+        // If the item is fragged, get regular item
         if (this.itemId?.startsWith('STARRED_')) {
-            const unstarredId = this.itemId.slice('STARRED_'.length);
-            variants.push(this.itemId, unstarredId);
-            if (skin && !this.nonCosmetic) {
-                variants.push(`${this.itemId}_SKINNED_${skin}`, `${unstarredId}_SKINNED_${skin}`);
-                if (this.extraAttributes.is_shiny) {
-                    variants.push(`${this.itemId}_SKINNED_${skin}_SHINY`, `${unstarredId}_SKINNED_${skin}_SHINY`);
-                }
+            variants.push(this.itemId.slice('STARRED_'.length));
+
+        // If the item has a skin
+        if (skin && !this.nonCosmetic) {
+            for (const variant of [...variants]) {
+                variants.push(`${variant}_SKINNED_${skin}`);
             }
-            if (this.extraAttributes.is_shiny) {
-                variants.push(`${this.itemId}_SHINY`, `${unstarredId}_SHINY`);
-            }
-        } else {
-            variants.push(this.itemId);
-            if (skin && !this.nonCosmetic) {
-                variants.push(`${this.itemId}_SKINNED_${skin}`);
-                if (this.extraAttributes.is_shiny) {
-                    variants.push(`${this.itemId}_SKINNED_${skin}_SHINY`);
-                }
-            }
-            if (this.extraAttributes.is_shiny) {
-                variants.push(`${this.itemId}_SHINY`);
+        }
+
+        // If the item is the shiny variant
+        if (this.extraAttributes.is_shiny) {
+            for (const variant of [...variants]) {
+                variants.push(`${variant}_SHINY`);
             }
         }
 
