@@ -104,6 +104,7 @@ class SkyBlockItemNetworthHelper {
         // If the item is fragged, get regular item
         if (this.itemId?.startsWith('STARRED_')) {
             variants.push(this.itemId.slice('STARRED_'.length));
+        }
 
         // If the item has a skin
         if (skin && !this.nonCosmetic) {
